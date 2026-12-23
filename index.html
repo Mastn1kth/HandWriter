@@ -31,7 +31,7 @@
 <article>
 <div class="row"><b id="dim"></b><button id="zoom">Увеличить</button></div>
 <div id="desk"><svg id="paper" xmlns="http://www.w3.org/2000/svg"></svg></div>
-<div class="nav"><button id="prev">←</button><b id="page"></b><button id="next">→</button></div>
+<div class="player"><button id="play">▶ Показать</button><input id="seek" type="range" min="0" max="1000" value="1000" aria-label="Ход письма"><select id="factor" aria-label="Скорость показа"><option value="1">1×</option><option value="4" selected>4×</option><option value="12">12×</option></select><small id="summary"></small></div><div class="nav"><button id="prev">←</button><b id="page"></b><button id="next">→</button></div>
 </article>
 <section>
 <div class="row"><h2>Принтер</h2><button id="customize">＋ Профиль</button></div><select id="model" aria-label="Принтер"></select><p id="volume"></p>
@@ -65,4 +65,4 @@
 <label>Бод<select name="baud"><option>9600</option><option>19200</option><option>38400</option><option>57600</option><option selected>115200</option><option>230400</option><option>250000</option><option>500000</option></select></label></div>
 <hr><div class="row"><button id="cancel" type="button">Отмена</button><button class="dark">Сохранить</button></div>
 </form></dialog>
-<script src="profiles.js"></script><script src="strokes.js"></script><script src="usb.js"></script><script src="documents.js"></script><script src="app.js"></script></html>
+<script src="profiles.js"></script><script src="strokes.js"></script><script src="usb.js"></script><script src="documents.js"></script><script src="player.js"></script><script src="app.js"></script></html>

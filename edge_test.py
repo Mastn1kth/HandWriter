@@ -9,7 +9,7 @@ with sync_playwright() as pw:
  url=Path("index.html").resolve().as_uri()
  p.goto(url)
  assert p.evaluate("!!navigator.serial")
- assert p.locator("#paper path").count()==3
+ assert p.locator("#paper path").count()==4
  p.select_option("#model","7")
  assert "300 × 300" in p.inner_text("#volume")
  p.click("#customize")
@@ -22,6 +22,14 @@ with sync_playwright() as pw:
  assert "350 × 300" in p.inner_text("#volume")
  p.select_option("#model","0")
  p.screenshot(path="preview.png")
+ full=p.get_attribute("#ink","d")
+ assert len(full)>50
+ p.click("#play")
+ p.wait_for_function("document.querySelector('#seek').value<1000")
+ p.click("#play")
+ assert len(p.get_attribute("#ink","d"))<len(full)
+ p.locator("#seek").press("End")
+ assert p.get_attribute("#ink","d")==full
  p.on("dialog",lambda d:d.accept())
  p.fill("#source","Тест")
  p.fill("#pitch","6")

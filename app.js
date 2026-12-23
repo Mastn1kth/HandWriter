@@ -1,5 +1,6 @@
 "use strict";
 const $=id=>document.getElementById(id);
+const player=makePlayer();
 let machine;
 let pages=[],index=0,c,link,origin,expected,tested=false,busy=false,running=false,paused=false,stop=false,zoom=false;
 function status(msg,error=false){
@@ -7,7 +8,8 @@ function status(msg,error=false){
  $("status").className=error?"error":"";
 }
 function controls(){
- $("editor").disabled=busy;
+ $("editor").disabled=busy; if(busy)player.finish();
+ $("play").disabled=$("seek").disabled=busy||!pages[index]?.length;
  $("prev").disabled=busy||!index;
  $("next").disabled=busy||index>=pages.length-1;
  $("connect").disabled=busy;
@@ -38,7 +40,7 @@ function fit(){
 function render(n=0){
  reset();
  pages=[];index=0;
- $("paper").innerHTML="";
+ player.show([],0); $("paper").innerHTML="";
  $("page").textContent="Нет страницы";
  $("count").textContent=$("source").value.length+" знаков";
  try{
@@ -56,10 +58,10 @@ function render(n=0){
   if(!$("rule").selectedIndex)for(let i=x%d;i<w;i+=d)grid+="M"+i+" 0V"+h;
   const ink=pages[index].map(path=>"M"+path.map(point=>point.join(",")).join("L")).join("");
   $("paper").setAttribute("viewBox","0 0 "+w+" "+h);
-  $("paper").innerHTML='<path stroke="#b3d2ee" stroke-width=".15" d="'+grid+'"/><path stroke="#ed9296" stroke-width=".3" d="M'+(w-r)+' 0V'+h+'"/><path stroke="#2047a7" stroke-width=".36" fill="none" stroke-linecap="round" stroke-linejoin="round" d="'+ink+'"/><circle cx="'+x+'" cy="'+y+'" r="1" fill="#009875"/>';
+  $("paper").innerHTML='<path stroke="#b3d2ee" stroke-width=".15" d="'+grid+'"/><path stroke="#ed9296" stroke-width=".3" d="M'+(w-r)+' 0V'+h+'"/><path id="ink" stroke="#2047a7" stroke-width=".36" fill="none" stroke-linecap="round" stroke-linejoin="round" d="'+ink+'"/><circle cx="'+x+'" cy="'+y+'" r="1" fill="#009875"/>';
   $("page").textContent="Страница "+(index+1)+" из "+pages.length;
   $("dim").textContent=w+" × "+h+" мм";
-  fit();
+  player.show(pages[index],c.speed); fit();
   status(ink?"Точка от верхнего левого угла — "+x+" мм вправо, "+y+" мм вниз":"Страница пустая");
  }catch(e){pages=[];status(e.message,true)}
  controls();
