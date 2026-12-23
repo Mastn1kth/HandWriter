@@ -1,0 +1,62 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+with sync_playwright() as pw:
+ b=pw.chromium.launch(channel="msedge")
+ p=b.new_page(viewport={"width":1440,"height":920})
+ errors=[]
+ p.on('pageerror',lambda e: errors.append(str(e)))
+ p.on("dialog",lambda d:d.accept())
+ url=Path("index.html").resolve().as_uri()
+ p.goto(url)
+ assert p.evaluate("!!navigator.serial")
+ assert p.locator("#paper path").count()==3
+ p.select_option("#model","7")
+ assert "300 × 300" in p.inner_text("#volume")
+ p.click("#customize")
+ p.fill("input[name=name]","Test 350")
+ p.fill("input[name=w]","350")
+ p.click("form .dark")
+ assert "350 × 300" in p.inner_text("#volume")
+ p.reload()
+ p.select_option("#model",label="Test 350")
+ assert "350 × 300" in p.inner_text("#volume")
+ p.select_option("#model","0")
+ p.screenshot(path="preview.png")
+ p.fill("#source","Я\n"*45)
+ p.click("#next")
+ assert "2 из 2" in p.inner_text("#page")
+ p.fill("#source","Я")
+ p.evaluate("""()=>{
+ let s,z=7;
+ window.sent=[];
+ const port={
+ open:async()=>{},close:async()=>{},
+ readable:new ReadableStream({start(c){s=c}}),
+ writable:new WritableStream({write(bytes){
+ const t=new TextDecoder().decode(bytes).trim();
+ sent.push(t);
+ if(t.startsWith('G1 Z'))z=parseFloat(t.slice(4));
+ const reply=t==='M115'?'FIRMWARE_NAME:Marlin 2.0\\n':t==='M114'?'X:20 Y:200 Z:'+z+' E:0\\n':'';
+ s.enqueue(new TextEncoder().encode(reply+'ok\\n'));
+ }})};
+ Object.defineProperty(navigator,'serial',{value:{requestPort:async()=>port}});
+ }""")
+ p.set_default_timeout(8000)
+ p.click("#connect")
+ p.check("#safe")
+ assert p.is_disabled("#model")
+ p.click("#capture")
+ p.click("#dry")
+ p.wait_for_selector("#write:enabled")
+ assert "G1 Z7.000 F240" not in p.evaluate("sent")
+ p.click("#write")
+ p.wait_for_selector("#dry:enabled")
+ assert "G1 Z7.000 F240" in p.evaluate("sent")
+ p.click("#dry")
+ p.wait_for_selector("#write:enabled")
+ p.fill("#source","Новое")
+ assert p.is_disabled("#write") and p.is_disabled("#dry")
+ p.click("#connect")
+ assert not errors,errors
+ print("Edge OK",p.evaluate("sent.length"))
+ b.close()

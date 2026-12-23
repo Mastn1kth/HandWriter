@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HandWriter · Ender-3 V2</title>
+<link rel="stylesheet" href="style.css">
+<header><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#caff70"/><path d="M7 25l4-13 12-6 5 5-6 12zM7 25l10-10M12 12l10 11" fill="none" stroke="#142e2c" stroke-width="2"/></svg><strong>HandWriter</strong><span> / &nbsp; Студия письма</span><b id="state">○ &nbsp; USB отключён</b></header>
+<main>
+<section>
+<fieldset id="editor">
+<div class="row"><h2>Текст</h2><button id="load">↑ Открыть TXT</button></div>
+<input type="file" id="file" accept=".txt" hidden>
+<textarea id="source" placeholder="Напишите или вставьте текст">Первая страница
+
+Привет, мир!
+Это проба пера на Ender-3 V2.
+
+Раз, два, три — начинаем.</textarea>
+<div class="row"><small id="count"></small><button id="clear">Очистить</button></div>
+<hr><h2>Лист тетради</h2>
+<div class="grid">
+<label>Разлиновка<select id="rule"><option>Клетка</option><option>Линейка</option><option>Без линий</option></select></label>
+<label>Шаг строк, мм<input id="pitch" type="number" value="5" min="3" max="25" step=".1"></label>
+<label>Ширина, мм<input id="width" type="number" value="165" min="30" max="1500"></label>
+<label>Высота, мм<input id="height" type="number" value="205" min="30" max="1500"></label>
+<label>Слева, мм<input id="left" type="number" value="10" min="1" max="100"></label>
+<label>Справа, мм<input id="right" type="number" value="20" min="1" max="100"></label>
+<label>Первая строка, мм<input id="top" type="number" value="15" min="3" max="200"></label>
+<label>Буквы, мм<input id="size" type="number" value="4" min="2" max="10" step=".1"></label>
+<label>Наклон<select id="slope"><option value=".12">Вправо</option><option value="0">Прямой</option></select></label>
+<label>Письмо, мм/с<input id="speed" type="number" value="15" min="5" max="40"></label>
+</div></fieldset></section>
+<article>
+<div class="row"><b id="dim"></b><button id="zoom">Увеличить</button></div>
+<div id="desk"><svg id="paper" xmlns="http://www.w3.org/2000/svg"></svg></div>
+<div class="nav"><button id="prev">←</button><b id="page"></b><button id="next">→</button></div>
+</article>
+<section>
+<div class="row"><h2>Принтер</h2><button id="customize">＋ Профиль</button></div><select id="model" aria-label="Принтер"></select><p id="volume"></p>
+<div class="row"><select id="baud" aria-label="Бод"><option>9600</option><option>19200</option><option>38400</option><option>57600</option><option selected>115200</option><option>230400</option><option>250000</option><option>500000</option></select><button class="dark" id="connect">Подключить USB</button></div>
+<p id="info">Выберите USB-порт принтера в Edge или Chrome. Подключайте только простаивающий принтер.</p>
+<hr><h2>Привязка к листу</h2>
+<ol><li>После подключения выполните Auto Home на панели без ручки и тетради.</li>
+<li>Поднимите Z, закрепите тетрадь и ручку. Проверьте зазор сопла и зажимов.</li>
+<li>С панели подведите кончик к зелёной метке на реальном листе. Выставьте лёгкое касание.</li></ol>
+<label class="check"><input type="checkbox" id="safe">Оси обнулены, нагрев выключен, путь свободен. Принтер в мм.</label>
+<button class="wide" id="capture">Считать XYZ по USB</button>
+<p id="coords">Точка ещё не задана</p>
+<hr>
+<button class="wide" id="dry">1 &nbsp; Проба над листом · +3 мм</button>
+<button class="wide green" id="write">2 &nbsp; Писать страницу</button>
+<div class="row"><button id="pause">Пауза</button><button id="stop">Стоп после штриха</button></div>
+<progress id="progress" value="0" max="1"></progress>
+<div id="status" role="status"></div><p>Стоп завершает текущий штрих. При опасности выключите питание принтера.</p>
+</section>
+</main>
+<dialog id="profile"><form>
+<h2>Свой принтер · Marlin</h2>
+<p>Прямоугольная область, ось X направлена вправо, Y от вас. Задайте пределы каретки в миллиметрах.</p>
+<input name="name" required maxlength="60" placeholder="Название модели">
+<div class="grid">
+<label>Ширина X<input name="w" type="number" min="20" max="1500" required></label>
+<label>Глубина Y<input name="h" type="number" min="20" max="1500" required></label>
+<label>Минимум X<input name="x0" type="number" min="-1500" max="1500" required></label>
+<label>Минимум Y<input name="y0" type="number" min="-1500" max="1500" required></label>
+<label>Максимум Z<input name="z" type="number" min="20" max="1500" required></label>
+<label>Бод<select name="baud"><option>9600</option><option>19200</option><option>38400</option><option>57600</option><option selected>115200</option><option>230400</option><option>250000</option><option>500000</option></select></label></div>
+<hr><div class="row"><button id="cancel" type="button">Отмена</button><button class="dark">Сохранить</button></div>
+</form></dialog>
+<script src="profiles.js"></script><script src="strokes.js"></script><script src="usb.js"></script><script src="app.js"></script></html>
