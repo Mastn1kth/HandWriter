@@ -5,7 +5,7 @@ with sync_playwright() as pw:
  p=b.new_page(viewport={"width":1440,"height":920})
  errors=[]
  p.on('pageerror',lambda e: errors.append(str(e)))
- p.on("dialog",lambda d:d.accept())
+
  url=Path("index.html").resolve().as_uri()
  p.goto(url)
  assert p.evaluate("!!navigator.serial")
@@ -22,6 +22,20 @@ with sync_playwright() as pw:
  assert "350 × 300" in p.inner_text("#volume")
  p.select_option("#model","0")
  p.screenshot(path="preview.png")
+ p.on("dialog",lambda d:d.accept())
+ p.fill("#source","Тест")
+ p.fill("#pitch","6")
+ with p.expect_download() as save:
+  p.click("#save")
+ data=save.value.path().read_bytes()
+ p.click("#clear")
+ p.fill("#pitch","7")
+ p.set_input_files("#projectFile",{"name":"page.json","mimeType":"application/json","buffer":data})
+ p.wait_for_function("document.querySelector('#source').value==='Тест'")
+ assert p.input_value("#pitch")=="6"
+ p.set_input_files("#projectFile",{"name":"bad.json","mimeType":"application/json","buffer":b'{}'})
+ p.wait_for_function("document.querySelector('#status').textContent.includes('JSON')")
+ assert p.input_value("#source")=="Тест"
  p.fill("#source","Я\n"*45)
  p.click("#next")
  assert "2 из 2" in p.inner_text("#page")

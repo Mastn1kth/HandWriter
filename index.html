@@ -15,7 +15,7 @@
 
 Раз, два, три — начинаем.</textarea>
 <div class="row"><small id="count"></small><button id="clear">Очистить</button></div>
-<hr><h2>Лист тетради</h2>
+<div class="row"><button id="save">Сохранить проект</button><button id="restore">Открыть проект</button></div><input hidden type="file" id="projectFile" accept=".json"><hr><h2>Лист тетради</h2>
 <div class="grid">
 <label>Разлиновка<select id="rule"><option>Клетка</option><option>Линейка</option><option>Без линий</option></select></label>
 <label>Шаг строк, мм<input id="pitch" type="number" value="5" min="3" max="25" step=".1"></label>
@@ -65,4 +65,4 @@
 <label>Бод<select name="baud"><option>9600</option><option>19200</option><option>38400</option><option>57600</option><option selected>115200</option><option>230400</option><option>250000</option><option>500000</option></select></label></div>
 <hr><div class="row"><button id="cancel" type="button">Отмена</button><button class="dark">Сохранить</button></div>
 </form></dialog>
-<script src="profiles.js"></script><script src="strokes.js"></script><script src="usb.js"></script><script src="app.js"></script></html>
+<script src="profiles.js"></script><script src="strokes.js"></script><script src="usb.js"></script><script src="documents.js"></script><script src="app.js"></script></html>

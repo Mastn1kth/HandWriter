@@ -64,7 +64,7 @@ function render(n=0){
  }catch(e){pages=[];status(e.message,true)}
  controls();
 }
-$("editor").oninput=e=>{if(e.target.id!=="file")render()};
+$("editor").oninput=e=>{if(e.target.type!=="file")render()};
 $("clear").onclick=()=>{$("source").value="";render()};
 $("load").onclick=()=>$("file").click();
 $("file").onchange=async e=>{
@@ -143,3 +143,4 @@ $("pause").onclick=()=>{paused=!paused;status(paused?"Пауза после шт
 $("stop").onclick=()=>{stop=true;controls()};
 window.onbeforeunload=e=>{if(busy){e.preventDefault();e.returnValue=true}};
 profileMenu(m=>{machine=m;render()});
+documents(render,value=>{busy=value;controls()},status);
