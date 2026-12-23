@@ -22,34 +22,55 @@ T:"0040 2026",U:"000516364540",V:"002640",W:"0006234640",X:"0046 4006",Y:"002340
 "(":"30111536",")":"10313516",'"':"1012 3032","'":"2022","%":"0640 00110100 35464635","_":"0646"
 };
 
-function layout(raw,c){
- const lines=raw.normalize().replace(/[–—−]/g,"-").replace(/[«»“”]/g,'"').replace(/…/g,"...").split(/\r?\n/);
- const pages=[[]], unsupported=new Set();
- const step=c.size*.9, cap=Math.floor((c.width-c.left-c.right)/step);
- if(cap<1 || c.top<c.size+1 || c.pitch<c.size*1.2 || c.top>c.height-4) throw Error("Проверьте поля, высоту букв и шаг строк");
- let x=0,y=c.top;
- for(const line of lines){
-  for(const word of line.trim().split(/\s+/)){
-   if(x && x+1+word.length>cap){x=0;y+=c.pitch}
-   if(x)x++;
-   for(const ch of word){
-    if(x>=cap){x=0;y+=c.pitch}
-    if(y>c.height-4){pages.push([]);y=c.top}
-    const key=ch.toUpperCase(), shape=alphabet[key];
-    if(!shape){unsupported.add(ch);continue}
-    const h=c.size*(key===ch?1:.79);
-    for(const stroke of shape.split(" ")){
-     pages.at(-1).push(stroke.match(/../g).map(([a,b])=>[
-      c.left+x*step+(+a+(6-b)*c.slope)*c.size/6,y-(6-b)*h/6
-     ]));
-    }
-    x++;
+const MAX_TEXT=500000;
+function paginate(raw,c){
+ if(raw.length>MAX_TEXT)throw Error("Максимум 500 000 знаков");
+ const text=raw.normalize().replace(/[–—−]/g,"-").replace(/[«»“”]/g,'"').replace(/…/g,"...");
+ const cols=Math.floor((c.width-c.left-c.right)/(c.size*.9));
+ const rows=1+Math.floor((c.height-4-c.top+1e-8)/c.pitch);
+ if(cols<1||c.top<c.size+1||c.pitch<c.size*1.2||rows<1)throw Error("Проверьте поля, высоту букв и шаг строк");
+ const missing=new Set();
+ for(const ch of text)if(!/\s/.test(ch)&&!alphabet[ch.toUpperCase()])missing.add(ch);
+ if(missing.size)throw Error("Нет знаков в шрифте — "+[...missing].slice(0,12).join(" "));
+ const sheets=[];
+ let lines=[];
+ function push(line){
+  if(lines.length===rows){
+   if(lines.some(Boolean))sheets.push(lines);
+   lines=[];
+  }
+  lines.push(line);
+ }
+ for(const paragraph of text.split(/\r\n?|\n/)){
+  let line="";
+  for(let word of paragraph.trim().split(/\s+/)){
+   if(line&&line.length+1+word.length>cols){push(line);line=""}
+   while(word.length>cols){push(word.slice(0,cols));word=word.slice(cols)}
+   line+=(line?" ":"")+word;
+  }
+  push(line);
+ }
+ if(lines.some(Boolean)||!sheets.length)sheets.push(lines);
+ return sheets;
+}
+// Векторные координаты нужны только для открытой страницы.
+function tracePage(lines,c){
+ const paths=[];
+ if(lines.reduce((sum,line)=>sum+line.length,0)>30000)throw Error("Более 30 000 знаков на листе. Уменьшите лист или увеличьте буквы");
+ lines.forEach((line,row)=>{
+  const y=c.top+row*c.pitch;
+  for(let x=0;x<line.length;x++){
+   const ch=line[x];
+   if(ch===" ")continue;
+   const key=ch.toUpperCase(),h=c.size*(key===ch?1:.79);
+   for(const stroke of alphabet[key].split(" ")){
+    paths.push(stroke.match(/../g).map(([a,b])=>[
+     c.left+x*c.size*.9+(+a+(6-b)*c.slope)*c.size/6,y-(6-b)*h/6
+    ]));
    }
   }
-  x=0;y+=c.pitch;
- }
- if(unsupported.size)throw Error("Нет знаков в шрифте — "+[...unsupported].join(" "));
- return pages;
+ });
+ return paths;
 }
 function plan(paths,c,p,dry){
  if(!paths.length)throw Error("Нет текста");
@@ -70,4 +91,4 @@ function plan(paths,c,p,dry){
  groups.push([home,"M400"]);
  return groups;
 }
-if(typeof module!=="undefined")module.exports={layout,plan,alphabet};
+if(typeof module!=="undefined")module.exports={paginate,tracePage,plan,alphabet};

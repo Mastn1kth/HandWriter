@@ -20,9 +20,9 @@ function documents(render,lock,report){
   picker.value="";
   lock(true);
   try{
-   if(file.size>500000)throw Error();
+   if(file.size>3100000)throw Error();
    const doc=JSON.parse(await file.text());
-   if(doc.version!==1||typeof doc.text!=="string"||doc.text.length>50000)throw Error();
+   if(doc.version!==1||typeof doc.text!=="string"||doc.text.length>MAX_TEXT)throw Error();
    for(const f of fields){
     const val=doc.settings[f.id];
     const copy=f.cloneNode(true);
