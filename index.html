@@ -29,9 +29,9 @@
 <label>Письмо, мм/с<input id="speed" type="number" value="15" min="5" max="40"></label>
 </div></fieldset></section>
 <article>
-<div class="row"><b id="dim"></b><button id="zoom">Увеличить</button></div>
+<div class="row"><b id="dim"></b><div class="row"><button id="smaller" title="Уменьшить буквы на бумаге">А−</button><b id="mm"></b><button id="larger" title="Увеличить буквы на бумаге">А+</button></div><button id="zoom">Увеличить</button></div>
 <div id="desk"><svg id="paper" xmlns="http://www.w3.org/2000/svg"></svg></div>
-<div class="player"><button id="play">▶ Показать</button><input id="seek" type="range" min="0" max="1000" value="1000" aria-label="Ход письма"><select id="factor" aria-label="Скорость показа"><option value="1">1×</option><option value="4" selected>4×</option><option value="12">12×</option></select><small id="summary"></small></div><div class="nav"><button id="prev">←</button><b id="page"></b><button id="next">→</button></div>
+<div class="player"><button id="play">▶ Показать</button><input id="seek" type="range" min="0" max="1000" value="1000" aria-label="Ход письма"><select id="factor" aria-label="Скорость показа"><option value="1">1×</option><option value="4" selected>4×</option><option value="12">12×</option></select><small id="summary"></small></div><div class="nav"><button id="prev">←</button><b id="page"></b><button id="next">→</button><form id="jump"><input id="number" aria-label="Номер страницы" type="number" min="1" required><button>Перейти</button></form></div>
 </article>
 <section>
 <div class="row"><h2>Принтер</h2><button id="customize">＋ Профиль</button></div><select id="model" aria-label="Принтер"></select><p id="volume"></p>
@@ -48,7 +48,7 @@
 <button class="wide" id="dry">1 &nbsp; Проба над листом · +3 мм</button>
 <button class="wide green" id="write">2 &nbsp; Писать страницу</button>
 <div class="row"><button id="pause">Пауза</button><button id="stop">Стоп после штриха</button></div>
-<progress id="progress" value="0" max="1"></progress>
+<div class="row sound"><label><input id="sound" type="checkbox" checked> Звук по окончании</label><button id="listen">Проверить</button></div><small role="status" id="soundError"></small><progress id="progress" value="0" max="1"></progress>
 <div id="status" role="status"></div><p>Стоп завершает текущий штрих. При опасности выключите питание принтера.</p>
 </section>
 </main>
@@ -65,4 +65,9 @@
 <label>Бод<select name="baud"><option>9600</option><option>19200</option><option>38400</option><option>57600</option><option selected>115200</option><option>230400</option><option>250000</option><option>500000</option></select></label></div>
 <hr><div class="row"><button id="cancel" type="button">Отмена</button><button class="dark">Сохранить</button></div>
 </form></dialog>
-<script src="profiles.js"></script><script src="strokes.js"></script><script src="usb.js"></script><script src="documents.js"></script><script src="player.js"></script><script src="app.js"></script></html>
+<dialog id="finished" aria-labelledby="doneTitle">
+<small id="donePage"></small><h2 id="doneTitle"></h2>
+<p id="doneNote"></p>
+<div class="row"><button id="dismiss">Закрыть</button><button id="advance" class="dark">Следующая страница →</button></div>
+</dialog>
+<script src="signal.js"></script><script src="profiles.js"></script><script src="strokes.js"></script><script src="usb.js"></script><script src="documents.js"></script><script src="player.js"></script><script src="app.js"></script></html>

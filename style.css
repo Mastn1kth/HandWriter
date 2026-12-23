@@ -5,3 +5,4 @@ button,input,textarea,select{font:inherit;color:inherit;background:white;border:
 dialog{border:none;border-radius:16px;padding:24px;width:380px;color:inherit}dialog::backdrop{background:#112e2abd}#model,form>input{width:100%;margin:10px 0 4px}form>input{margin-bottom:16px}#volume{margin:0 0 10px}
 a{color:#176550;font-size:13px;text-underline-offset:3px}
 .player{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#f8fbf8;border-radius:12px;padding:7px;margin:0 auto 10px;width:min(100%,630px)}#play{min-width:106px;background:#173f38;color:white}#seek{accent-color:#176550;flex:1;min-width:70px;width:80px;padding:0}#summary{font-variant-numeric:tabular-nums}
+.nav,article>.row{flex-wrap:wrap}#jump{display:flex;gap:4px}#number{width:82px;padding:5px}#mm{font-size:13px}#finished h2{margin-top:8px}#finished p{margin-bottom:20px}#advance[hidden]{display:none}.sound{margin-top:10px}#soundError{color:#a63623}#donePage{color:#176550;font-weight:600}

@@ -47,7 +47,31 @@ with sync_playwright() as pw:
  p.fill("#source","Я\n"*45)
  p.click("#next")
  assert "2 из 2" in p.inner_text("#page")
- p.fill("#source","Я")
+ p.set_input_files("#file",{"name":"book.txt","mimeType":"text/plain","buffer":("Книга "*80000).encode()})
+ p.wait_for_function("document.querySelector('#source').value.length===480000")
+ total=int(p.get_attribute("#number","max"))
+ assert total>200
+ p.fill("#number",str(total))
+ p.click("#jump button")
+ assert f"{total} из {total}" in p.inner_text("#page")
+ p.click("#smaller")
+ assert p.input_value("#size")=="3.9"
+ for _ in range(4): p.click("#smaller")
+ assert int(p.get_attribute("#number","max"))<total
+ for _ in range(5): p.click("#larger")
+ assert int(p.get_attribute("#number","max"))==total
+ p.fill("#height","30")
+ p.fill("#source","Я\n\nЯ")
+ assert "1 из 2" in p.inner_text("#page")
+ p.evaluate("""()=>{
+ window.notes=[];
+ const start=OscillatorNode.prototype.start;
+ OscillatorNode.prototype.start=function(...args){
+ notes.push(this.frequency.value);return start.apply(this,args)
+ }
+ }""")
+ p.click("#listen")
+ p.wait_for_function("notes.length===4")
  p.evaluate("""()=>{
  let s,z=7;
  window.sent=[];
@@ -72,8 +96,33 @@ with sync_playwright() as pw:
  p.wait_for_selector("#write:enabled")
  assert "G1 Z7.000 F240" not in p.evaluate("sent")
  p.click("#write")
- p.wait_for_selector("#dry:enabled")
+ p.wait_for_selector("#finished[open]")
+ assert p.inner_text("#doneTitle")=="Переверните лист"
+ assert p.evaluate("notes.length")==8
+ sent=p.evaluate("sent.length")
+ p.click("#advance")
+ assert "2 из 2" in p.inner_text("#page")
+ assert p.is_disabled("#dry") and p.is_disabled("#write")
+ assert sent==p.evaluate("sent.length")
+ p.check("#safe")
+ p.click("#capture")
+ p.click("#dry")
+ p.click("#write")
+ p.wait_for_selector("#finished[open]")
+ assert p.is_hidden("#advance") and p.evaluate("notes.length")==11
+ p.click("#dismiss")
+ p.uncheck("#sound")
+ p.check("#safe")
+ p.click("#capture")
  assert "G1 Z7.000 F240" in p.evaluate("sent")
+ p.click("#dry")
+ p.wait_for_selector("#write:enabled")
+ p.click("#write")
+ p.wait_for_selector("#finished[open]")
+ assert p.evaluate("notes.length")==11
+ p.click("#dismiss")
+ p.check("#safe")
+ p.click("#capture")
  p.click("#dry")
  p.wait_for_selector("#write:enabled")
  p.fill("#source","Новое")
